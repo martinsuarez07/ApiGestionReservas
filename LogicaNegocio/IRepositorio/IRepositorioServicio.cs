@@ -1,7 +1,5 @@
 ﻿using LogicaNegocio.Entidades;
-using System;
 using System.Collections.Generic;
-using System.Text;
 
 namespace LogicaNegocio.IRepositorio
 {
@@ -14,5 +12,11 @@ namespace LogicaNegocio.IRepositorio
         void Remove(int id);
 
         IEnumerable<Servicio> GetServiciosActivos();
+
+        IEnumerable<Servicio> GetServicios();
+
+        Servicio GetServicioPorId(int id);
+
+        IEnumerable<Servicio> GetServiciosPorNegocio(int negocioId);
     }
 }

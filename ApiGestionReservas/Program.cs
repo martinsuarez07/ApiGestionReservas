@@ -5,14 +5,19 @@ using LogicaAplicacion.CasosDeUso.CUHorarioDisponible;
 using LogicaAplicacion.CasosDeUso.CULogin;
 using LogicaAplicacion.CasosDeUso.CUReserva;
 using LogicaAplicacion.CasosDeUso.CUUsuario;
+using LogicaAplicacion.CasosDeUso.CUNegocio;
+using LogicaAplicacion.ICasosDeUso.ICUNegocio;
 using LogicaAplicacion.ICasosDeUso.HorarioDisponible;
 using LogicaAplicacion.ICasosDeUso.ICUReserva;
 using LogicaAplicacion.ICasosDeUso.ICUReserva.LogicaAplicacion.ICasosDeUso.ICUReserva;
 using LogicaAplicacion.ICasosDeUso.ICUUsuario;
 using LogicaNegocio.IRepositorio;
+using LogicaAplicacion.CasosDeUso.CUServicio;
+using LogicaAplicacion.ICasosDeUso.ICUServicio;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+
 using ApiGestionReservas.Services;
 using Microsoft.AspNetCore.Identity;
 using LogicaNegocio.Entidades;
@@ -29,12 +34,23 @@ builder.Services.AddScoped<IRepositorioNegocio, RepositorioNegocio>();
 
 
 
+builder.Services.AddScoped<ICUAltaServicio, CUAltaServicio>();
+builder.Services.AddScoped<ICUListarServicios, CUListarServicios>();
+builder.Services.AddScoped<ICUBuscarServicioPorId, CUBuscarServicioPorId>();
+builder.Services.AddScoped<ICUModificarServicio, CUModificarServicio>();
+builder.Services.AddScoped<ICUBajaServicio, CUBajaServicio>();
+builder.Services.AddScoped<ICUListarServiciosPorNegocio, CUListarServiciosPorNegocio>();
 builder.Services.AddScoped<ICURegistrarReserva, CURegistrarReserva>();
 builder.Services.AddScoped<ICUAltaHorarioDisponible, CUAltaHorarioDisponible>();
 builder .Services.AddScoped<ICUAltaUsuario, CUAltaUsuario>();
 builder.Services.AddScoped<ICUListarHorariosPorDia, CUListarHorariosPorDia>();
 builder.Services.AddScoped<ICUCancelarReserva, CUCancelarReserva>();
 builder.Services.AddScoped<ICUConfirmarAsistencia, CUConfirmarAsistencia>();
+builder.Services.AddScoped<ICUAltaNegocio, CUAltaNegocio>();
+builder.Services.AddScoped<ICUListarNegocios, CUListarNegocios>();
+builder.Services.AddScoped<ICUBuscarNegocioPorId, CUBuscarNegocioPorId>();
+builder.Services.AddScoped<ICUModificarNegocio, CUModificarNegocio>();
+builder.Services.AddScoped<ICUBajaNegocio, CUBajaNegocio>();
 builder.Services.AddScoped<ICUMarcarNoAsistio, CUMarcarNoAsistio>();
 builder.Services.AddScoped<ICUListarReservasUsuario, CUListarReservasUsuario>();
 builder.Services.AddScoped<ICUListarReservasPorHorario, CUListarReservasPorHorario>();
