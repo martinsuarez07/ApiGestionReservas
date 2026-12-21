@@ -4,6 +4,8 @@ using LogicaNegocio.Entidades;
 using LogicaNegocio.Enumerados;
 using LogicaNegocio.Excepciones.LogicaNegocio.Excepciones;
 using LogicaNegocio.IRepositorio;
+using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations;
 
 namespace LogicaAplicacion.CasosDeUso.CUUsuario
 {
@@ -27,20 +29,32 @@ namespace LogicaAplicacion.CasosDeUso.CUUsuario
             if (string.IsNullOrWhiteSpace(dto.Email))
                 throw new UsuarioException("El email es obligatorio");
 
+            if (!new EmailAddressAttribute().IsValid(dto.Email))
+                throw new UsuarioException("El formato del email no es válido");
+
             if (_repoUsuario.ExisteEmail(dto.Email))
                 throw new UsuarioException("Ya existe un usuario con ese email");
 
             if (string.IsNullOrWhiteSpace(dto.Password))
                 throw new UsuarioException("La contraseña es obligatoria");
 
+            if (dto.Password.Length < 8)
+                throw new UsuarioException("La contraseña debe tener al menos 8 caracteres");
+
+            if (!Enum.IsDefined(typeof(RolUsuario), dto.Rol))
+                throw new UsuarioException("El rol ingresado no es válido");
+
             Usuario usuario = new Usuario
             {
                 Nombre = dto.Nombre,
                 Email = dto.Email,
-                PasswordHash = dto.Password, // después lo hasheamos
                 Rol = (RolUsuario)dto.Rol,
                 Activo = true
             };
+
+            PasswordHasher<Usuario> hasher = new PasswordHasher<Usuario>();
+
+            usuario.PasswordHash = hasher.HashPassword(usuario, dto.Password);
 
             _repoUsuario.Add(usuario);
         }

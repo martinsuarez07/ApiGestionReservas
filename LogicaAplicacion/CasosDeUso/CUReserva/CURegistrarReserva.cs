@@ -4,8 +4,6 @@ using LogicaNegocio.Enumerados;
 using LogicaNegocio.Excepciones;
 using LogicaNegocio.IRepositorio;
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace LogicaAplicacion.CasosDeUso.CUReserva
 {
@@ -26,7 +24,6 @@ namespace LogicaAplicacion.CasosDeUso.CUReserva
         }
 
         public void Ejecutar(int usuarioId, int horarioId, DateTime fecha)
-
         {
             Usuario usuario = _repoUsuario.GetById(usuarioId);
 
@@ -42,13 +39,43 @@ namespace LogicaAplicacion.CasosDeUso.CUReserva
 
             HorarioDisponible horario = _repoHorario.GetById(horarioId);
 
-
             if (horario == null)
             {
                 throw new ReservaException("El horario no existe");
             }
 
-            bool existeReserva = _repoReserva.ExisteReserva(usuarioId, horarioId, fecha);
+            // NUEVO: horario activo
+            if (!horario.Activo)
+            {
+                throw new ReservaException("El horario no está activo");
+            }
+
+            // NUEVO: fecha obligatoria
+            if (fecha == default)
+            {
+                throw new ReservaException("La fecha es obligatoria");
+            }
+
+            // NUEVO: día de la semana
+            if (fecha.DayOfWeek != horario.DiaSemana)
+            {
+                throw new ReservaException(
+                    "La fecha no corresponde al día del horario"
+                );
+            }
+
+            // NUEVO: fecha y hora de inicio
+            DateTime inicioReserva = fecha.Date.Add(horario.HoraInicio);
+
+            if (inicioReserva <= DateTime.Now)
+            {
+                throw new ReservaException(
+                    "No se puede reservar un horario que ya comenzó"
+                );
+            }
+
+            bool existeReserva = _repoReserva.ExisteReserva(
+                usuarioId, horarioId, fecha);
 
             if (existeReserva)
             {
@@ -57,11 +84,8 @@ namespace LogicaAplicacion.CasosDeUso.CUReserva
                 );
             }
 
-            int reservasActuales =
-                _repoReserva.ContarReservas(
-                    horarioId,
-                    fecha
-                );
+            int reservasActuales = _repoReserva.ContarReservas(
+                horarioId, fecha);
 
             if (reservasActuales >= horario.CupoMaximo)
             {
@@ -80,7 +104,5 @@ namespace LogicaAplicacion.CasosDeUso.CUReserva
 
             _repoReserva.Add(reserva);
         }
-
-
     }
 }

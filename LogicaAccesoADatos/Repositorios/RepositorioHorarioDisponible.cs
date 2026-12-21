@@ -18,7 +18,10 @@ namespace LogicaAccesoADatos.Repositorios
 
         public IEnumerable<HorarioDisponible> GetHorariosActivos()
         {
-            throw new NotImplementedException();
+            return _context.HorariosDisponibles
+                .Include(h => h.Servicio)
+                .Where(h => h.Activo)
+                .ToList();
         }
 
         public IEnumerable<HorarioDisponible> GetHorariosPorDia(DayOfWeek dia)

@@ -3,29 +3,67 @@ using LogicaAplicacion.CasosDeUso.CUUsuario;
 using LogicaAplicacion.ICasosDeUso.ICUUsuario;
 using LogicaNegocio.Excepciones.LogicaNegocio.Excepciones;
 using Microsoft.AspNetCore.Http;
+using ApiGestionReservas.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ApiGestionReservas.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class UsuariosController : ControllerBase
     {
-        private  ICUBuscarUsuarioPorId _cuBuscarUsuarioPorId;
+        private ICUAltaUsuario _cuAltaUsuario;
+        private ICUBuscarUsuarioPorId _cuBuscarUsuarioPorId;
         private ICUListarUsuarios _cuListarUsuarios;
         private ICUModificarUsuario _cuModificarUsuario;
         private ICUBajaUsuario _cuBajaUsuario;
         private ICULogin _cuLogin;
+        private JwtService _jwtService;
 
-        public UsuariosController(ICUBuscarUsuarioPorId cuBuscarUsuarioPorId, ICUListarUsuarios cuListarUsuarios, ICUModificarUsuario cuModificarUsuario, ICUBajaUsuario cuBajaUsuario, ICULogin cuLogin)
+        public UsuariosController(
+            ICUAltaUsuario cuAltaUsuario,
+            ICUBuscarUsuarioPorId cuBuscarUsuarioPorId,
+            ICUListarUsuarios cuListarUsuarios,
+            ICUModificarUsuario cuModificarUsuario,
+            ICUBajaUsuario cuBajaUsuario,
+            ICULogin cuLogin,
+            JwtService jwtService)
         {
+            _cuAltaUsuario = cuAltaUsuario;
             _cuBuscarUsuarioPorId = cuBuscarUsuarioPorId;
             _cuListarUsuarios = cuListarUsuarios;
             _cuModificarUsuario = cuModificarUsuario;
             _cuBajaUsuario = cuBajaUsuario;
             _cuLogin = cuLogin;
+            _jwtService = jwtService;
         }
 
+        [Authorize(Roles = "1")]
+        [HttpPost]
+        public IActionResult AltaUsuario([FromBody] DTOAltaUsuario dto)
+        {
+            try
+            {
+                _cuAltaUsuario.Ejecutar(dto);
+
+                return StatusCode(201, "Usuario creado correctamente");
+            }
+            catch (UsuarioException e)
+            {
+                return BadRequest(e.Message);
+            }
+            catch (Exception)
+            {
+                return StatusCode(
+                    500,
+                    "Ocurrió un error al crear el usuario"
+                );
+            }
+        }
+
+        [Authorize(Roles = "1")]
         [HttpGet("{id}")]
         public IActionResult BuscarPorId(int id)
         {
@@ -47,6 +85,8 @@ namespace ApiGestionReservas.Controllers
                 );
             }
         }
+
+        [Authorize(Roles = "1")]
         [HttpGet]
         public IActionResult Listar()
         {
@@ -64,6 +104,8 @@ namespace ApiGestionReservas.Controllers
                 );
             }
         }
+
+        [Authorize(Roles = "1")]
         [HttpPut("{id}")]
         public IActionResult Modificar(int id, [FromBody] DTOModificarUsuario dto)
         {
@@ -90,6 +132,8 @@ namespace ApiGestionReservas.Controllers
                 );
             }
         }
+
+        [Authorize(Roles = "1")]
         [HttpDelete("{id}")]
         public IActionResult Baja(int id)
         {
@@ -111,6 +155,8 @@ namespace ApiGestionReservas.Controllers
                 );
             }
         }
+
+        [AllowAnonymous]
         [HttpPost("login")]
         public IActionResult Login([FromBody] DTOLogin dto)
         {
@@ -118,7 +164,13 @@ namespace ApiGestionReservas.Controllers
             {
                 DTOUsuarioLogueado usuario = _cuLogin.Ejecutar(dto);
 
-                return Ok(usuario);
+                string token = _jwtService.GenerarToken(usuario);
+
+                return Ok(new
+                {
+                    Usuario = usuario,
+                    Token = token
+                });
             }
             catch (UsuarioException e)
             {

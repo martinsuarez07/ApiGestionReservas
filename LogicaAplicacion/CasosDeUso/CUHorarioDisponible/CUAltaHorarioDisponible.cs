@@ -3,9 +3,8 @@ using LogicaAplicacion.ICasosDeUso.HorarioDisponible;
 using LogicaNegocio.Entidades;
 using LogicaNegocio.Excepciones;
 using LogicaNegocio.IRepositorio;
+using System.Linq;
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace LogicaAplicacion.CasosDeUso.CUHorarioDisponible
 {
@@ -27,6 +26,13 @@ namespace LogicaAplicacion.CasosDeUso.CUHorarioDisponible
             if (dto == null)
                 throw new NegocioException("Los datos son obligatorios");
 
+            if (!Enum.IsDefined(typeof(DayOfWeek), dto.DiaSemana))
+                throw new NegocioException("El día de la semana no es válido");
+
+            if (dto.HoraInicio < TimeSpan.Zero ||
+                dto.HoraFin >= TimeSpan.FromHours(24))
+                throw new NegocioException("Las horas ingresadas no son válidas");
+
             if (dto.HoraInicio >= dto.HoraFin)
                 throw new NegocioException("La hora de inicio debe ser menor a la hora de fin");
 
@@ -38,6 +44,14 @@ namespace LogicaAplicacion.CasosDeUso.CUHorarioDisponible
             if (servicio == null)
                 throw new NegocioException("El servicio no existe");
 
+            bool existeSuperposicion = _repoHorario
+                      .GetHorariosPorDia(dto.DiaSemana)
+                       .Any(h => h.ServicioId == dto.ServicioId &&
+              h.HoraInicio < dto.HoraFin &&
+              h.HoraFin > dto.HoraInicio);
+
+            if (existeSuperposicion)
+                throw new NegocioException("Ya existe un horario superpuesto para este servicio");
             HorarioDisponible horario = new HorarioDisponible
             {
                 DiaSemana = dto.DiaSemana,

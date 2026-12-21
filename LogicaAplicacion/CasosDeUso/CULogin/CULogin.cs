@@ -6,6 +6,7 @@ using LogicaNegocio.IRepositorio;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Microsoft.AspNetCore.Identity;
 
 namespace LogicaAplicacion.CasosDeUso.CULogin
 {
@@ -37,7 +38,16 @@ namespace LogicaAplicacion.CasosDeUso.CULogin
             if (!usuario.Activo)
                 throw new UsuarioException("El usuario está inactivo");
 
-            if (usuario.PasswordHash != dto.Password)
+            PasswordHasher<Usuario> hasher = new PasswordHasher<Usuario>();
+
+            PasswordVerificationResult resultado =
+                hasher.VerifyHashedPassword(
+                    usuario,
+                    usuario.PasswordHash,
+                    dto.Password
+                );
+
+            if (resultado == PasswordVerificationResult.Failed)
                 throw new UsuarioException("Email o contraseña incorrectos");
 
             DTOUsuarioLogueado respuesta = new DTOUsuarioLogueado

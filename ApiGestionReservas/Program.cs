@@ -11,6 +11,12 @@ using LogicaAplicacion.ICasosDeUso.ICUReserva.LogicaAplicacion.ICasosDeUso.ICURe
 using LogicaAplicacion.ICasosDeUso.ICUUsuario;
 using LogicaNegocio.IRepositorio;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using ApiGestionReservas.Services;
+using Microsoft.AspNetCore.Identity;
+using LogicaNegocio.Entidades;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -42,6 +48,7 @@ builder.Services.AddScoped<ICUListarUsuarios, CUListarUsuarios>();
 builder.Services.AddScoped<ICUModificarUsuario, CUModificarUsuario>();
 builder.Services.AddScoped<ICUBajaUsuario, CUBajaUsuario>();
 builder.Services.AddScoped<ICULogin, CULogin>();
+builder.Services.AddScoped<JwtService>();
 
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -49,6 +56,33 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
         builder.Configuration.GetConnectionString("DefaultConnection")
     ));
 
+
+
+var jwtKey = builder.Configuration["Jwt:Key"]
+    ?? throw new InvalidOperationException("Falta configurar la clave JWT");
+
+var key = Convert.FromBase64String(jwtKey);
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+
+            IssuerSigningKey = new SymmetricSecurityKey(key),
+
+            ClockSkew = TimeSpan.Zero
+        };
+    });
+
+builder.Services.AddAuthorization();
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
@@ -60,6 +94,11 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+
+
+
+
 
 app.UseHttpsRedirection();
 
