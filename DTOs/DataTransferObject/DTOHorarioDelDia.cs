@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace DTOs.DataTransferObject
 {
@@ -12,5 +10,8 @@ namespace DTOs.DataTransferObject
         public string HoraFin { get; set; }
         public int CupoMaximo { get; set; }
         public int CuposOcupados { get; set; }
+
+        public int CuposDisponibles { get; set; }
+        public bool Completo { get; set; }
     }
 }

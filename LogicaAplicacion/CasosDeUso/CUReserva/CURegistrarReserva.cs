@@ -13,14 +13,21 @@ namespace LogicaAplicacion.CasosDeUso.CUReserva
         private IRepositorioUsuario _repoUsuario;
         private IRepositorioHorarioDisponible _repoHorario;
 
+        // NUEVO
+        private IRepositorioServicio _repoServicio;
+
         public CURegistrarReserva(
             IRepositorioReserva repoReserva,
             IRepositorioUsuario repoUsuario,
-            IRepositorioHorarioDisponible repoHorario)
+            IRepositorioHorarioDisponible repoHorario,
+            IRepositorioServicio repoServicio)
         {
             _repoReserva = repoReserva;
             _repoUsuario = repoUsuario;
             _repoHorario = repoHorario;
+
+            // NUEVO
+            _repoServicio = repoServicio;
         }
 
         public void Ejecutar(int usuarioId, int horarioId, DateTime fecha)
@@ -44,19 +51,43 @@ namespace LogicaAplicacion.CasosDeUso.CUReserva
                 throw new ReservaException("El horario no existe");
             }
 
-            // NUEVO: horario activo
             if (!horario.Activo)
             {
                 throw new ReservaException("El horario no está activo");
             }
 
-            // NUEVO: fecha obligatoria
+            // NUEVO: obtener el servicio asociado al horario
+            Servicio servicio = _repoServicio.GetServicioPorId(
+                horario.ServicioId);
+
+            if (servicio == null)
+            {
+                throw new ReservaException("El servicio no existe");
+            }
+
+            // NUEVO: validar servicio activo
+            if (!servicio.Activo)
+            {
+                throw new ReservaException("El servicio no está activo");
+            }
+
+            // NUEVO: validar negocio asociado
+            if (servicio.Negocio == null)
+            {
+                throw new ReservaException("El negocio no existe");
+            }
+
+            // NUEVO: validar negocio activo
+            if (!servicio.Negocio.Activo)
+            {
+                throw new ReservaException("El negocio no está activo");
+            }
+
             if (fecha == default)
             {
                 throw new ReservaException("La fecha es obligatoria");
             }
 
-            // NUEVO: día de la semana
             if (fecha.DayOfWeek != horario.DiaSemana)
             {
                 throw new ReservaException(
@@ -64,7 +95,6 @@ namespace LogicaAplicacion.CasosDeUso.CUReserva
                 );
             }
 
-            // NUEVO: fecha y hora de inicio
             DateTime inicioReserva = fecha.Date.Add(horario.HoraInicio);
 
             if (inicioReserva <= DateTime.Now)

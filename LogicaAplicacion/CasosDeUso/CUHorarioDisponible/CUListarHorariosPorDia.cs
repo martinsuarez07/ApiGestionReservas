@@ -3,7 +3,7 @@ using LogicaAplicacion.ICasosDeUso.HorarioDisponible;
 using LogicaNegocio.IRepositorio;
 using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Linq;
 
 namespace LogicaAplicacion.CasosDeUso.CUHorarioDisponible
 {
@@ -26,15 +26,26 @@ namespace LogicaAplicacion.CasosDeUso.CUHorarioDisponible
 
             var horarios = _repoHorario.GetHorariosPorDia(dia);
 
-            return horarios.Select(h => new DTOHorarioDelDia
+            return horarios.Select(h =>
             {
-                HorarioId = h.Id,
-                Servicio = h.Servicio.Nombre,
-                HoraInicio = h.HoraInicio.ToString(@"hh\:mm"),
-                HoraFin = h.HoraFin.ToString(@"hh\:mm"),
-                CupoMaximo = h.CupoMaximo,
-                CuposOcupados = _repoReserva.ContarReservas(h.Id, fecha)
-            });
+                int cuposOcupados = _repoReserva.ContarReservas(
+                    h.Id, fecha);
+
+                int cuposDisponibles = Math.Max(
+                    0, h.CupoMaximo - cuposOcupados);
+
+                return new DTOHorarioDelDia
+                {
+                    HorarioId = h.Id,
+                    Servicio = h.Servicio.Nombre,
+                    HoraInicio = h.HoraInicio.ToString(@"hh\:mm"),
+                    HoraFin = h.HoraFin.ToString(@"hh\:mm"),
+                    CupoMaximo = h.CupoMaximo,
+                    CuposOcupados = cuposOcupados,
+                    CuposDisponibles = cuposDisponibles,
+                    Completo = cuposDisponibles == 0
+                };
+            }).ToList();
         }
     }
 }

@@ -20,5 +20,12 @@ namespace LogicaNegocio.IRepositorio
                                                 DateTime fecha);
 
         IEnumerable<Reserva> GetReservasConAsistencia();
+
+        // NUEVOS MÉTODOS
+
+        bool HorarioTieneReservas(int horarioId);
+
+        int ObtenerMaximoReservasPorFecha(int horarioId,
+                                         DateTime fechaDesde);
     }
 }

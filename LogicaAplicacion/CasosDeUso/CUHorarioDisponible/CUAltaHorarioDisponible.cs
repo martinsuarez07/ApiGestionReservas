@@ -39,19 +39,41 @@ namespace LogicaAplicacion.CasosDeUso.CUHorarioDisponible
             if (dto.CupoMaximo <= 0)
                 throw new NegocioException("El cupo máximo debe ser mayor a cero");
 
-            Servicio servicio = _repoServicio.GetById(dto.ServicioId);
+            Servicio servicio = _repoServicio.GetServicioPorId(dto.ServicioId);
 
             if (servicio == null)
                 throw new NegocioException("El servicio no existe");
 
+            // NUEVO: Validar servicio activo
+            if (!servicio.Activo)
+                throw new NegocioException("El servicio no está activo");
+
+            // NUEVO: Validar negocio
+            if (servicio.Negocio == null)
+                throw new NegocioException("El negocio no existe");
+
+            if (!servicio.Negocio.Activo)
+                throw new NegocioException("El negocio no está activo");
+
+            // NUEVO: Validar duración
+            TimeSpan duracionHorario = dto.HoraFin - dto.HoraInicio;
+
+            if (duracionHorario != TimeSpan.FromMinutes(servicio.DuracionMinutos))
+                throw new NegocioException("La duración del horario debe coincidir con la duración del servicio");
+
+            // NUEVO: Validar cupo máximo
+            if (dto.CupoMaximo > servicio.CupoMaximo)
+                throw new NegocioException("El cupo del horario no puede superar el cupo máximo del servicio");
+
             bool existeSuperposicion = _repoHorario
-                      .GetHorariosPorDia(dto.DiaSemana)
-                       .Any(h => h.ServicioId == dto.ServicioId &&
-              h.HoraInicio < dto.HoraFin &&
-              h.HoraFin > dto.HoraInicio);
+                .GetHorariosPorDia(dto.DiaSemana)
+                .Any(h => h.ServicioId == dto.ServicioId &&
+                          h.HoraInicio < dto.HoraFin &&
+                          h.HoraFin > dto.HoraInicio);
 
             if (existeSuperposicion)
                 throw new NegocioException("Ya existe un horario superpuesto para este servicio");
+
             HorarioDisponible horario = new HorarioDisponible
             {
                 DiaSemana = dto.DiaSemana,
